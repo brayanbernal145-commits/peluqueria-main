@@ -1,0 +1,345 @@
+:root{
+    --dorado:#D4AF37;
+    --negro:#0a0a0a;
+    --gris:#f5f5f5;
+    --blanco:#ffffff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:var(--gris);
+    padding:20px;
+}
+
+/* CONTENEDOR GENERAL */
+
+.layout{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:30px;
+    align-items:start;
+    min-height:90vh;
+}
+
+/* TARJETA PERFIL */
+
+.profile-card{
+    background:white;
+    border-radius:40px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    overflow:hidden;
+}
+
+/* CONTENIDO */
+
+.profile-content{
+    padding:30px;
+}
+
+.welcome p {
+    color: #ad9853;
+}
+
+/* NOMBRE */
+
+.profile-name{
+    font-size:1.8rem;
+    font-weight:600;
+    margin-bottom:20px;
+    color:var(--negro);
+}
+
+/* GRID INFO */
+
+.profile-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.info{
+    display:flex;
+    flex-direction:column;
+}
+
+.label{
+    font-size:0.75rem;
+    color:gray;
+}
+
+.value{
+    font-weight:600;
+}
+
+.btn {
+    width: 50%;
+    text-align: center;
+    background-color: var(--dorado);
+    color: black;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 50px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 1s ease;
+}
+
+.btn:hover {
+    background-color: #f7c745;
+    color: white;
+}
+
+/* ====================== */
+/* ACTIVIDAD */
+/* ====================== */
+
+.activity-card{
+    background:white;
+    border-radius:40px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    padding:30px;
+    min-width:0;
+}
+
+.activity-title{
+    color:var(--dorado);
+    margin-bottom:20px;
+    font-size:1.5rem;
+}
+
+/* DIAS */
+
+.days{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.day{
+    height:70px;
+    border-radius:15px;
+    background:#eee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.8rem;
+    font-weight:600;
+    transition:.3s;
+}
+
+/* ACTIVO */
+
+.day.active{
+    background:var(--dorado);
+    color:black;
+}
+
+/* RESUMEN DE INSUMOS */
+
+.inventory-summary,
+.stock-alerts{
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    color: var(--blanco);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.inventory-title,
+.stock-alerts-title{
+   color: #0a0a0a;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.inventory-metrics{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    text-align:center;
+}
+
+.inventory-metric{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    color:#000000;
+    font-size:0.75rem;
+}
+
+.inventory-metric strong{
+    color:var(--dorado);
+    font-size:1.6rem;
+    line-height:1.2;
+}
+
+.inventory-metric.critical strong{
+    color:#ff4d4d;
+}
+
+.inventory-link{
+    display:block;
+    margin-top:15px;
+    padding:9px 12px;
+    border-radius:8px;
+    background:var(--dorado);
+    color:var(--negro);
+    font-size:0.85rem;
+    font-weight:600;
+    text-align:center;
+    text-decoration:none;
+    transition:background .2s ease;
+}
+
+.inventory-link:hover{
+    background:#f0c943;
+}
+
+.stock-alerts-title::before{
+    content:"!";
+    display:inline-flex;
+    width:1.35rem;
+    height:1.35rem;
+    margin-right:7px;
+    align-items:center;
+    justify-content:center;
+    border:2px solid #ef4444;
+    border-radius:50%;
+    color:#ef4444;
+    font-size:0.75rem;
+}
+
+.stock-alerts-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.stock-alerts-header .stock-alerts-title{
+    margin-bottom:0;
+}
+
+.stock-alert-count{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:28px;
+    height:28px;
+    padding:0 8px;
+    border-radius:999px;
+    background:#fee2e2;
+    color:#b91c1c;
+    font-size:0.78rem;
+    font-weight:700;
+}
+
+.stock-alert-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:210px;
+    overflow-y:auto;
+    list-style:none;
+    padding-right:3px;
+}
+
+.stock-alert-list li{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:10px 12px;
+    border-left:3px solid #ff4d4d;
+    border-radius:8px;
+    background:#fff7f7;
+    font-size:0.68rem;
+    color:#1f2937;
+    overflow-wrap:anywhere;
+}
+
+.stock-alert-name{
+    font-weight:600;
+}
+
+.stock-alert-top,
+.stock-alert-detail{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+
+.stock-alert-top{
+    font-size:0.78rem;
+}
+
+.stock-alert-badge{
+    flex-shrink:0;
+    padding:4px 7px;
+    border-radius:999px;
+    background:#fee2e2;
+    color:#b91c1c;
+    font-weight:700;
+}
+
+.stock-alert-detail{
+    color:#6b7280;
+}
+
+.stock-alert-detail strong{
+    color:#111827;
+}
+
+.stock-alert-empty{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    border:1px solid #bbf7d0;
+    border-radius:10px;
+    background:#f0fdf4;
+    color:#166534;
+    font-size:0.8rem;
+}
+
+.stock-alert-empty > span{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:#22c55e;
+    color:#fff;
+    font-weight:700;
+}
+
+.stock-alert-empty p{
+    margin-top:2px;
+    color:#4b5563;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+    .layout{
+        grid-template-columns:1fr;
+        height:auto;
+        min-height:90vh;
+        overflow:visible;
+    }
+
+    .activity-card{
+        max-height:none;
+    }
+}

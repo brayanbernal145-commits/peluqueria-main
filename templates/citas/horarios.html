@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalogo.css') }}">
+    <title>Horas Disponibles | D'JUAN CARLOS PELUQUERIA</title>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">D'JUAN CARLOS PELUQUERIA</a>
+    <nav>
+        <a href="{{ url_for('portal_cliente') }}">Mi cuenta</a>
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+</header>
+
+<main class="page narrow">
+    <a class="back-link" href="{{ url_for('citas_calendario') }}">← Cambiar fecha</a>
+    <section class="welcome">
+        <p class="eyebrow">PASO 2 DE 2 · ESTILISTA Y HORA (08:00 - 22:00)</p>
+        <h1>Elige estilista y hora disponible</h1>
+        <p>
+            Servicio: <strong>{{ servicio.nombreServicio }}</strong> ({{ duracion_texto_str }}) ·
+            Fecha: <strong>{{ fecha }}</strong>
+        </p>
+    </section>
+
+    <form class="booking-card" method="post" id="slotForm">
+        <label for="estilistaSelect">Estilista</label>
+        <select id="estilistaSelect" name="estilista_id" required>
+            {% for est in estilistas %}
+            <option value="{{ est.idUsuario }}" {% if est.idUsuario == estilista_seleccionado.idUsuario %}selected{% endif %}>
+                {{ est.nombreCompleto }}{% if est.cargo %} — {{ est.cargo }}{% endif %}
+            </option>
+            {% endfor %}
+        </select>
+
+        <input type="hidden" name="hora" id="selectedHourInput" required>
+
+        <p style="margin-top: 1rem;"><strong>Horarios del día:</strong></p>
+        <div class="slot-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch legend-swatch--libre"></span>Libre</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--seleccionada"></span>Seleccionada</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--ocupada"></span>Ocupada</span>
+        </div>
+
+        <div class="slots-grid" id="slotsGrid">
+            {% if slots and slots|length > 0 %}
+                {% for s in slots %}
+                    {% set esta_libre = s.disponible %}
+                    <button
+                        type="button"
+                        class="slot-btn {% if not esta_libre %}slot-btn--ocupada{% endif %}"
+                        data-hora="{{ s.hora }}"
+                        {% if not esta_libre %}disabled aria-disabled="true" title="Hora no disponible"{% endif %}
+                    >
+                        {{ s.hora }}
+                    </button>
+                {% endfor %}
+            {% else %}
+                <p id="noSlotsMsg">No hay horas configuradas para este estilista en la fecha seleccionada.</p>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="button" id="submitSlotBtn" disabled>Confirmar cita</button>
+    </form>
+</main>
+
+<script>
+    const fecha = "{{ fecha }}";
+    const estilistaSelect = document.getElementById("estilistaSelect");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const hourInput = document.getElementById("selectedHourInput");
+    const submitBtn = document.getElementById("submitSlotBtn");
+
+    function bindSlotButtons() {
+        hourInput.value = "";
+        submitBtn.disabled = true;
+
+        slotsGrid.querySelectorAll(".slot-btn:not(:disabled)").forEach(btn => {
+            btn.addEventListener("click", () => {
+                slotsGrid.querySelectorAll(".slot-btn.slot-btn--seleccionada").forEach(b => {
+                    b.classList.remove("slot-btn--seleccionada");
+                });
+                btn.classList.add("slot-btn--seleccionada");
+                hourInput.value = btn.dataset.hora;
+                submitBtn.disabled = false;
+            });
+        });
+    }
+
+    function crearBotonSlot(slot) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn";
+        btn.dataset.hora = slot.hora;
+        btn.textContent = slot.hora;
+
+        const estaLibre = Boolean(slot.disponible);
+        if (!estaLibre) {
+            btn.classList.add("slot-btn--ocupada");
+            btn.disabled = true;
+            btn.setAttribute("aria-disabled", "true");
+            btn.title = "Hora no disponible";
+        }
+
+        return btn;
+    }
+
+    estilistaSelect.addEventListener("change", async () => {
+        const estilistaId = estilistaSelect.value;
+        const url = `{{ url_for('citas_horarios_disponibilidad') }}?fecha=${encodeURIComponent(fecha)}&estilista_id=${encodeURIComponent(estilistaId)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        slotsGrid.innerHTML = "";
+        if (!data.slots || data.slots.length === 0) {
+            slotsGrid.innerHTML = "<p id=\"noSlotsMsg\">No hay horas configuradas para este estilista en la fecha seleccionada.</p>";
+            hourInput.value = "";
+            submitBtn.disabled = true;
+            return;
+        }
+
+        data.slots.forEach(slot => {
+            slotsGrid.appendChild(crearBotonSlot(slot));
+        });
+        bindSlotButtons();
+    });
+
+    bindSlotButtons();
+</script>
+</body>
+</html>

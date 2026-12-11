@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/StyleCliente.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleCliente.css') }}">
+    <title>Mi cuenta | D'JUAN CARLOS PELUQUERIA</title>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">D'JUAN CARLOS PELUQUERIA</a>
+    <nav>
+        <a href="{{ url_for('home') }}">Inicio</a>
+        {% if session.get('usuarioLogueado', {}).get('rolReal') == 2 %}
+        <form method="post" action="{{ url_for('cambiar_modo_perfil') }}" class="form-modo-empleado">
+            <button type="submit" class="btn-modo-empleado">Volver a Empleado</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+</header>
+<main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<p class="notice {{ category }}">{{ message }}</p>{% endfor %}
+    {% endwith %}
+
+    {% if notificaciones %}
+    <section class="notice info" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <strong>Notificaciones ({{ notificaciones|length }})</strong>
+            <form method="post" action="{{ url_for('marcar_notificaciones_leidas') }}" style="margin: 0;">
+                <button type="submit" class="button" style="width: auto; padding: 6px 14px;">
+                    Marcar como leídas
+                </button>
+            </form>
+        </div>
+        <ul style="margin: 10px 0 0; padding-left: 20px;">
+            {% for n in notificaciones %}
+                <li>{{ n.mensaje }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="welcome">
+        <p class="eyebrow">TU ESPACIO PERSONAL DE CLIENTE</p>
+        <h1>Bienvenido señor/a, {{ session.get('usuarioLogueado', {}).get('nombre', 'cliente') }}</h1>
+        <p>Explora nuestros servicios y solicita tu próxima cita.</p>
+    </section>
+
+    <section>
+        <h2>Explorar servicios</h2>
+        <hr>
+        <div class="category-grid">
+            {% for slug, title in [
+                ('damas', 'Damas'),
+                ('caballeros', 'Caballeros'),
+                ('color', 'Color'),
+                ('manos-y-pies', 'Manos y pies'),
+                ('depilacion', 'Depilación'),
+                ('cejas-y-pestanas', 'Cejas y pestañas')
+            ] %}
+            <a class="category-card" href="{{ url_for('catalogo_servicios', slug=slug) }}">
+                <span>Ver catálogo</span>
+                <h3>{{ title }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+        <hr>
+    </section>
+
+    <section class="appointments">
+        <h2>Mis citas</h2>
+        {% if citas %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Detalle</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for cita in citas %}
+                    <tr>
+                        <td>{{ cita.servicio }}</td>
+                        <td>{{ cita.fecha.strftime('%d/%m/%Y') if cita.fecha else '' }}</td>
+                        <td>{{ cita.estado }}</td>
+                        <td>{{ cita.observacion or '—' }}</td>
+                        <td>${{ "{:,.0f}".format(cita.totalServicio) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">Todavía no tienes citas. Elige un servicio para comenzar.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

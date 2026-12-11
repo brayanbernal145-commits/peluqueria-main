@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/LOGO.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/StyleDashboard.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <title>Panel | D'JUAN CARLOS PELUQUERIA</title>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="logo">D'JUAN CARLOS PELUQUERIA</div>
+    <div class="menu">
+
+        <!-- Enlaces hacia los endpoints mapeados en tu app.py -->
+        <button type="button" data-dashboard-url="{{ url_for('perfil_usuario') }}" class="active">Perfil</button>
+
+        <!-- Renderizado condicional según el Rol guardado en la sesión de Flask -->
+        {% if session.get('usuarioLogueado') and session['usuarioLogueado'].get('idRolFK') == 1 %}
+            <button type="button" data-dashboard-url="{{ url_for('listar_usuarios') }}">Usuarios</button>
+        {% endif %}
+
+        <button type="button" data-dashboard-url="{{ url_for('listar_citas') }}">Citas</button>
+        <button type="button" data-dashboard-url="{{ url_for('listar_insumos') }}">Insumos</button>
+
+        {% if session.get('usuarioLogueado') and session['usuarioLogueado'].get('idRolFK') == 1 %}
+            <button type="button" data-dashboard-url="{{ url_for('listar_servicios') }}">Servicios</button>
+        {% endif %}
+
+        {% if session.get('usuarioLogueado', {}).get('rolReal') == 2 %}
+        <form method="post" action="{{ url_for('cambiar_modo_perfil') }}" style="display:inline; margin:0;">
+            <button type="submit">Modo Cliente</button>
+        </form>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" style="text-decoration:none;">
+            <button class="btn-cerrar-sesion">Cerrar Sesión</button>
+        </a>
+
+    </div>
+</div>
+
+{% if notificaciones %}
+<section class="notice info" style="margin: 1rem auto 0; max-width: 1200px; padding: 12px 18px; border-radius: 8px; background: #1e1e1e; color: #f5f5f5; border: 1px solid #d4af37;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <strong>Notificaciones ({{ notificaciones|length }})</strong>
+        <form method="post" action="{{ url_for('marcar_notificaciones_leidas') }}" style="margin: 0;">
+            <button type="submit" class="button" style="width: auto; padding: 6px 14px; cursor: pointer;">
+                Marcar como leídas
+            </button>
+        </form>
+    </div>
+    <ul style="margin: 10px 0 0; padding-left: 20px;">
+        {% for n in notificaciones %}
+            <li>{{ n.mensaje }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<div class="container">
+    <div class="iframe-card">
+        <iframe id="frame" src="{{ url_for('perfil_usuario') }}"></iframe>
+    </div>
+</div>
+
+</body>
+</html>
